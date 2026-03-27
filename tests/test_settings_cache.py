@@ -6,6 +6,9 @@ Tests cover:
 - Cache clearing
 - Metrics tracking
 - Edge cases
+"""
+
+import hashlib
 import sys
 from pathlib import Path
 
@@ -13,9 +16,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-"""
-
-import hashlib
 import pytest
 from unittest.mock import MagicMock, patch
 
@@ -31,10 +31,6 @@ class TestSettingsCache:
 
         # Simple normalize function for testing
         self.normalize_fn = lambda s: {k.upper(): v for k, v in s.items()}
-
-    # =========================================================================
-    # Cache Hit/Miss Tests
-    # =========================================================================
 
     def test_cache_hit_returns_same_object(self):
         """Verify cache hit returns same object reference."""
@@ -64,10 +60,6 @@ class TestSettingsCache:
 
         metrics = self.cache.get_metrics()
         assert metrics["cache_misses"] == 1
-
-    # =========================================================================
-    # Hash-Based Invalidation Tests
-    # =========================================================================
 
     def test_invalidation_on_settings_change(self):
         """Verify cache is invalidated when settings change."""
@@ -102,10 +94,6 @@ class TestSettingsCache:
         metrics = self.cache.get_metrics()
         assert metrics["cache_invalidations"] == 0
 
-    # =========================================================================
-    # Clear Cache Tests
-    # =========================================================================
-
     def test_clear_removes_cache(self):
         """Verify clear removes cache."""
         settings = {"theme": "dark"}
@@ -126,10 +114,6 @@ class TestSettingsCache:
         metrics = self.cache.get_metrics()
         assert metrics["cache_hits"] == 0
         assert metrics["cache_misses"] == 0
-
-    # =========================================================================
-    # Invalidate Tests
-    # =========================================================================
 
     def test_invalidate_clears_cache(self):
         """Verify invalidate clears cache."""
@@ -153,11 +137,7 @@ class TestSettingsCache:
         self.cache.invalidate()
 
         metrics = self.cache.get_metrics()
-        assert metrics["cache_invalidations"] == 1  # Only first call increments
-
-    # =========================================================================
-    # Hash Function Tests
-    # =========================================================================
+        assert metrics["cache_invalidations"] == 1
 
     def test_hash_consistent_for_same_settings(self):
         """Verify same settings produce same hash."""
@@ -188,10 +168,6 @@ class TestSettingsCache:
 
         assert hash1 == hash2
 
-    # =========================================================================
-    # Edge Case Tests
-    # =========================================================================
-
     def test_empty_settings(self):
         """Verify empty settings are handled."""
         settings = {}
@@ -213,10 +189,6 @@ class TestSettingsCache:
 
         result = self.cache.get_normalized(settings, self.normalize_fn)
         assert len(result) == 100
-
-    # =========================================================================
-    # Metrics Tests
-    # =========================================================================
 
     def test_hit_rate_calculation(self):
         """Verify hit rate is calculated correctly."""
