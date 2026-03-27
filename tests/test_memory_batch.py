@@ -6,16 +6,16 @@ Tests cover:
 - Force save
 - Metrics tracking
 - Edge cases
+"""
+
 import sys
+import time
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-"""
-
-import time
 import pytest
 from unittest.mock import patch
 
@@ -28,10 +28,6 @@ class TestMemoryBatchSaver:
         from python.helpers.memory_batch import MemoryBatchSaver
 
         self.saver = MemoryBatchSaver(threshold=5, time_window=0.5)
-
-    # =========================================================================
-    # Operation Count Threshold Tests
-    # =========================================================================
 
     def test_save_after_threshold(self):
         """Verify save triggers after threshold operations."""
@@ -62,10 +58,6 @@ class TestMemoryBatchSaver:
 
         assert not self.saver.is_dirty
 
-    # =========================================================================
-    # Time Window Threshold Tests
-    # =========================================================================
-
     def test_save_after_time_window(self):
         """Verify save triggers after time window."""
         self.saver.mark_dirty()
@@ -80,12 +72,7 @@ class TestMemoryBatchSaver:
         for i in range(5):
             self.saver.mark_dirty()
 
-        # Should trigger by count, not time
         assert self.saver.maybe_save()
-
-    # =========================================================================
-    # Force Save Tests
-    # =========================================================================
 
     def test_force_save_when_dirty(self):
         """Verify force save returns True when dirty."""
@@ -103,10 +90,6 @@ class TestMemoryBatchSaver:
 
         metrics = self.saver.get_metrics()
         assert metrics["force_saves"] == 1
-
-    # =========================================================================
-    # Metrics Tests
-    # =========================================================================
 
     def test_metrics_track_operations(self):
         """Verify metrics track operations."""
@@ -141,10 +124,6 @@ class TestMemoryBatchSaver:
         metrics = self.saver.get_metrics()
         assert metrics["batch_ratio"] == "10.0"
 
-    # =========================================================================
-    # Edge Case Tests
-    # =========================================================================
-
     def test_no_save_when_clean(self):
         """Verify no save when not dirty."""
         assert not self.saver.maybe_save()
@@ -154,7 +133,6 @@ class TestMemoryBatchSaver:
         from python.helpers.memory_batch import MemoryBatchSaver
 
         saver = MemoryBatchSaver(threshold=1)
-
         saver.mark_dirty()
         assert saver.maybe_save()
 
@@ -163,13 +141,8 @@ class TestMemoryBatchSaver:
         from python.helpers.memory_batch import MemoryBatchSaver
 
         saver = MemoryBatchSaver(threshold=100, time_window=3600)
-
         saver.mark_dirty()
         assert not saver.maybe_save()
-
-    # =========================================================================
-    # State Tests
-    # =========================================================================
 
     def test_is_dirty_after_mark(self):
         """Verify is_dirty is True after mark_dirty."""
@@ -196,10 +169,6 @@ class TestMemoryBatchSaver:
     def test_max_data_loss_time(self):
         """Verify max_data_loss_time calculation."""
         assert self.saver.max_data_loss_time == 0.5
-
-    # =========================================================================
-    # Reset Tests
-    # =========================================================================
 
     def test_reset_clears_state(self):
         """Verify reset clears all state."""
@@ -251,7 +220,6 @@ class TestModuleLevelFunctions:
         from python.helpers.memory_batch import maybe_save, get_batch_saver
 
         saver = get_batch_saver()
-        # Reset to clean state
         saver.reset()
 
         assert not maybe_save()
