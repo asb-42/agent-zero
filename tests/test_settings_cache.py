@@ -136,6 +136,11 @@ class TestSettingsCache:
 
     def test_invalidate_idempotent(self):
         """Verify invalidate can be called multiple times."""
+        # First populate the cache
+        settings = {"theme": "dark"}
+        self.cache.get_normalized(settings, self.normalize_fn)
+
+        # Now invalidate multiple times
         self.cache.invalidate()
         self.cache.invalidate()
         self.cache.invalidate()

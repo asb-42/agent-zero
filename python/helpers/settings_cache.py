@@ -91,7 +91,12 @@ class SettingsCache:
             logger.debug("Settings cache hit")
             return self._cache
 
-        # Cache miss - normalize and cache
+        # Cache miss or invalidation
+        if self._cache is not None and current_hash != self._hash:
+            # Settings changed - track invalidation
+            self._metrics.cache_invalidations += 1
+            logger.debug("Settings cache invalidated (hash changed)")
+
         self._metrics.cache_misses += 1
         logger.debug("Settings cache miss, normalizing")
 
