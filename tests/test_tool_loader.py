@@ -6,14 +6,14 @@ Tests cover:
 - Lazy loading behavior
 - Metrics tracking
 - Edge cases
+"""
+
 import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-
-"""
 
 import pytest
 from unittest.mock import patch
@@ -28,10 +28,6 @@ class TestLazyToolLoader:
 
         self.loader = LazyToolLoader(max_recent=5)
 
-    # =========================================================================
-    # Core Tools Tests
-    # =========================================================================
-
     def test_core_tools_always_loaded(self):
         """Verify core tools are always included."""
         from python.helpers.tool_loader import CORE_TOOLS
@@ -44,18 +40,12 @@ class TestLazyToolLoader:
 
     def test_core_tools_loaded_without_lazy(self):
         """Verify core tools loaded even when lazy loading off."""
-        from python.helpers.tool_loader import CORE_TOOLS
-
         all_tools = ["code_exe", "browser", "other"]
         to_load = self.loader.get_tools_to_load(all_tools, lazy_loading=False)
 
         assert "code_exe" in to_load
         assert "browser" in to_load
         assert "other" in to_load
-
-    # =========================================================================
-    # Recently Used Tests
-    # =========================================================================
 
     def test_recently_used_recorded(self):
         """Verify tool usage is recorded."""
@@ -93,10 +83,6 @@ class TestLazyToolLoader:
         assert recent[-1] == "third"
         assert recent[0] == "first"
 
-    # =========================================================================
-    # Lazy Loading Tests
-    # =========================================================================
-
     def test_lazy_loading_skips_non_recent(self):
         """Verify lazy loading skips non-core, non-recent tools."""
         all_tools = ["code_exe", "browser", "other_tool"]
@@ -124,10 +110,6 @@ class TestLazyToolLoader:
 
         assert len(to_load) == 5
 
-    # =========================================================================
-    # Should Load Tool Tests
-    # =========================================================================
-
     def test_should_load_core_tool(self):
         """Verify core tools should be loaded."""
         assert self.loader.should_load_tool("code_exe", lazy_loading=True)
@@ -148,17 +130,13 @@ class TestLazyToolLoader:
         """Verify any tool should be loaded when lazy loading off."""
         assert self.loader.should_load_tool("random_tool", lazy_loading=False)
 
-    # =========================================================================
-    # Metrics Tests
-    # =========================================================================
-
     def test_metrics_tracks_loaded(self):
         """Verify metrics tracks loaded tools."""
         all_tools = ["code_exe", "browser", "other"]
         self.loader.get_tools_to_load(all_tools, lazy_loading=True)
 
         metrics = self.loader.get_metrics()
-        assert metrics["tools_loaded"] == 2  # code_exe, browser
+        assert metrics["tools_loaded"] == 2
 
     def test_metrics_tracks_skipped(self):
         """Verify metrics tracks skipped tools."""
@@ -166,7 +144,7 @@ class TestLazyToolLoader:
         self.loader.get_tools_to_load(all_tools, lazy_loading=True)
 
         metrics = self.loader.get_metrics()
-        assert metrics["tools_skipped"] == 1  # other
+        assert metrics["tools_skipped"] == 1
 
     def test_metrics_calculates_skip_rate(self):
         """Verify metrics calculates skip rate."""
@@ -182,11 +160,7 @@ class TestLazyToolLoader:
         self.loader.get_tools_to_load(all_tools, lazy_loading=True)
 
         metrics = self.loader.get_metrics()
-        assert metrics["total_tokens_saved"] == 800  # 2 skipped * 400 tokens
-
-    # =========================================================================
-    # Edge Case Tests
-    # =========================================================================
+        assert metrics["total_tokens_saved"] == 800
 
     def test_empty_tools_list(self):
         """Verify empty tools list is handled."""
