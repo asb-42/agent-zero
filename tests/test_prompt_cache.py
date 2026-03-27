@@ -131,6 +131,8 @@ class TestPromptFileCache:
 
     def test_eviction_removes_oldest(self, tmp_path):
         """Verify oldest entries are evicted first."""
+        from python.helpers.prompt_cache import PromptFileCache
+
         cache = PromptFileCache(max_size=3)
 
         files = []
@@ -162,6 +164,9 @@ class TestPromptFileCache:
         metrics = self.cache.get_metrics()
         assert metrics["errors"] == 1
 
+    @pytest.mark.skipif(
+        os.getuid() == 0, reason="Permission test skipped when running as root"
+    )
     def test_permission_error_handling(self, tmp_path):
         """Verify PermissionError is handled correctly."""
         filepath = tmp_path / "restricted.md"
